@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { SqsMessage } from '../types';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { X, Copy, FileJson, Tag, MessageSquare } from 'lucide-react';
 
 export const MessageDetail: React.FC<{
   message: SqsMessage | null;
@@ -31,14 +34,14 @@ export const MessageDetail: React.FC<{
       const formatted = formatJSON(jsonString);
       // Simple syntax highlighting by replacing patterns
       const highlighted = formatted
-        .replace(/"([^"]+)":/g, '<span class="text-blue-600">"$1"</span>:')
-        .replace(/: "([^"]*)"/g, ': <span class="text-green-600">"$1"</span>')
-        .replace(/: (\d+)/g, ': <span class="text-purple-600">$1</span>')
-        .replace(/: (true|false|null)/g, ': <span class="text-orange-600">$1</span>');
+        .replace(/"([^"]+)":/g, '<span class="text-macos-blue font-semibold">"$1"</span>:')
+        .replace(/: "([^"]*)"/g, ': <span class="text-macos-green">"$1"</span>')
+        .replace(/: (\d+)/g, ': <span class="text-macos-purple font-semibold">$1</span>')
+        .replace(/: (true|false|null)/g, ': <span class="text-macos-orange font-semibold">$1</span>');
 
-      return <pre className="text-xs font-mono bg-gray-900 text-gray-100 p-4 rounded overflow-x-auto" dangerouslySetInnerHTML={{ __html: highlighted }} />;
+      return <pre className="text-xs font-mono bg-macos-gray-900 text-macos-gray-100 p-5 rounded-xl overflow-x-auto shadow-inner" dangerouslySetInnerHTML={{ __html: highlighted }} />;
     } catch {
-      return <pre className="text-xs font-mono bg-gray-900 text-gray-100 p-4 rounded overflow-x-auto">{jsonString}</pre>;
+      return <pre className="text-xs font-mono bg-macos-gray-900 text-macos-gray-100 p-5 rounded-xl overflow-x-auto shadow-inner">{jsonString}</pre>;
     }
   };
 
@@ -47,65 +50,70 @@ export const MessageDetail: React.FC<{
   };
 
   return (
-    <div className="w-96 bg-white border-l border-gray-300 flex flex-col h-screen">
-      <div className="p-4 border-b flex items-center justify-between">
-        <h3 className="font-semibold">Message Detail</h3>
-        <button
-          onClick={onClose}
-          className="px-2 py-1 text-gray-500 hover:text-gray-700"
-        >
-          ✕
-        </button>
+    <div className="w-[450px] bg-gradient-to-b from-white to-macos-gray-50 border-l border-macos-gray-300 flex flex-col h-screen shadow-2xl">
+      <div className="p-5 border-b border-macos-gray-200 flex items-center justify-between bg-white/80 backdrop-blur-sm">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-macos-purple to-macos-pink flex items-center justify-center">
+            <MessageSquare className="w-4 h-4 text-white" />
+          </div>
+          <h3 className="font-bold text-macos-gray-900">Message Detail</h3>
+        </div>
+        <Button variant="ghost" size="icon" onClick={onClose}>
+          <X className="w-4 h-4" />
+        </Button>
       </div>
 
-      <div className="flex border-b">
+      <div className="flex border-b border-macos-gray-200 bg-white">
         <button
           onClick={() => setActiveTab('body')}
-          className={`flex-1 px-4 py-2 text-sm ${
+          className={`flex-1 px-4 py-3 text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'body'
-              ? 'border-b-2 border-blue-500 font-medium'
-              : 'text-gray-600'
+              ? 'border-b-2 border-macos-blue text-macos-blue bg-macos-blue/5'
+              : 'text-macos-gray-600 hover:text-macos-gray-900 hover:bg-macos-gray-50'
           }`}
         >
+          <FileJson className="w-4 h-4" />
           Body
         </button>
         <button
           onClick={() => setActiveTab('attributes')}
-          className={`flex-1 px-4 py-2 text-sm ${
+          className={`flex-1 px-4 py-3 text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'attributes'
-              ? 'border-b-2 border-blue-500 font-medium'
-              : 'text-gray-600'
+              ? 'border-b-2 border-macos-green text-macos-green bg-macos-green/5'
+              : 'text-macos-gray-600 hover:text-macos-gray-900 hover:bg-macos-gray-50'
           }`}
         >
+          <Tag className="w-4 h-4" />
           Attributes
         </button>
         <button
           onClick={() => setActiveTab('msgAttributes')}
-          className={`flex-1 px-4 py-2 text-sm ${
+          className={`flex-1 px-4 py-3 text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'msgAttributes'
-              ? 'border-b-2 border-blue-500 font-medium'
-              : 'text-gray-600'
+              ? 'border-b-2 border-macos-purple text-macos-purple bg-macos-purple/5'
+              : 'text-macos-gray-600 hover:text-macos-gray-900 hover:bg-macos-gray-50'
           }`}
         >
-          Msg Attributes
+          <Tag className="w-4 h-4" />
+          Msg Attrs
         </button>
       </div>
 
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-5">
         {activeTab === 'body' && (
-          <div>
-            <div className="mb-2 flex justify-end">
-              <button
-                onClick={copyToClipboard}
-                className="px-3 py-1 text-sm bg-gray-200 rounded hover:bg-gray-300"
-              >
-                Copy
-              </button>
+          <div className="space-y-3">
+            <div className="flex justify-end">
+              <Button variant="secondary" size="sm" onClick={copyToClipboard}>
+                <Copy className="w-4 h-4" />
+                Copy to Clipboard
+              </Button>
             </div>
             {isJSON(message.body) ? (
-              renderJSONWithSyntaxHighlight(message.body)
+              <div className="rounded-xl overflow-hidden shadow-lg">
+                {renderJSONWithSyntaxHighlight(message.body)}
+              </div>
             ) : (
-              <div className="text-sm whitespace-pre-wrap break-words bg-gray-50 p-3 rounded">
+              <div className="text-sm whitespace-pre-wrap break-words bg-white p-4 rounded-xl border border-macos-gray-200 shadow-sm">
                 {message.body}
               </div>
             )}
@@ -113,29 +121,41 @@ export const MessageDetail: React.FC<{
         )}
 
         {activeTab === 'attributes' && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {Object.entries(message.attributes).map(([key, value]) => (
-              <div key={key} className="bg-gray-50 p-3 rounded border border-gray-200">
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{key}</div>
-                <div className="text-sm text-gray-800 font-mono break-all">{value}</div>
-              </div>
+              <Card key={key} className="p-4 bg-gradient-to-br from-white to-macos-green/5 border-macos-green/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Tag className="w-4 h-4 text-macos-green" />
+                  <div className="text-xs font-bold text-macos-gray-600 uppercase tracking-wider">{key}</div>
+                </div>
+                <div className="text-sm text-macos-gray-900 font-mono break-all bg-white/50 p-2 rounded">{value}</div>
+              </Card>
             ))}
             {Object.keys(message.attributes).length === 0 && (
-              <div className="text-sm text-gray-500 text-center py-8">No attributes</div>
+              <div className="text-center py-12">
+                <Tag className="w-12 h-12 mx-auto text-macos-gray-300 mb-3" />
+                <p className="text-sm text-macos-gray-500 font-medium">No attributes</p>
+              </div>
             )}
           </div>
         )}
 
         {activeTab === 'msgAttributes' && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {Object.entries(message.message_attributes).map(([key, value]) => (
-              <div key={key} className="bg-gray-50 p-3 rounded border border-gray-200">
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{key}</div>
-                <div className="text-sm text-gray-800 font-mono break-all">{value}</div>
-              </div>
+              <Card key={key} className="p-4 bg-gradient-to-br from-white to-macos-purple/5 border-macos-purple/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Tag className="w-4 h-4 text-macos-purple" />
+                  <div className="text-xs font-bold text-macos-gray-600 uppercase tracking-wider">{key}</div>
+                </div>
+                <div className="text-sm text-macos-gray-900 font-mono break-all bg-white/50 p-2 rounded">{value}</div>
+              </Card>
             ))}
             {Object.keys(message.message_attributes).length === 0 && (
-              <div className="text-sm text-gray-500 text-center py-8">No message attributes</div>
+              <div className="text-center py-12">
+                <MessageSquare className="w-12 h-12 mx-auto text-macos-gray-300 mb-3" />
+                <p className="text-sm text-macos-gray-500 font-medium">No message attributes</p>
+              </div>
             )}
           </div>
         )}
