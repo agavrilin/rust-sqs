@@ -16,6 +16,9 @@ pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>
     println!("Successfully listed queues");
 
     let queue_urls = response.queue_urls();
+    println!("Queue URLs: {:?}", queue_urls);
+    println!("Number of queues: {}", queue_urls.len());
+
     let mut queues = Vec::new();
 
     for url in queue_urls {
@@ -52,6 +55,7 @@ pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>
         });
     }
 
+    println!("Returning {} queues: {:?}", queues.len(), queues);
     Ok(queues)
 }
 

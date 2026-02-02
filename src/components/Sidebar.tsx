@@ -63,8 +63,11 @@ export const Sidebar: React.FC = () => {
         profile: settings.profile,
         region: settings.region,
       });
+      console.log('Discovered queues:', result);
+      console.log('Queue count:', result.length);
       setQueues(result);
     } catch (error) {
+      console.error('Error discovering queues:', error);
       addError({
         timestamp: Date.now(),
         operation: 'Discover Queues',
