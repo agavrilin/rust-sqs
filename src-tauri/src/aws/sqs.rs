@@ -1,4 +1,4 @@
-use crate::models::QueueInfo;
+use crate::models::{QueueInfo, SqsMessage};
 use aws_sdk_sqs::Client;
 
 pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>, String> {
@@ -42,4 +42,68 @@ pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>
     }
 
     Ok(queues)
+}
+
+pub async fn receive_messages(
+    client: &Client,
+    queue_url: &str,
+    max_messages: i32,
+    wait_time_seconds: i32,
+) -> Result<Vec<SqsMessage>, String> {
+    let response = client
+        .receive_message()
+        .queue_url(queue_url)
+        .max_number_of_messages(max_messages)
+        .wait_time_seconds(wait_time_seconds)
+        .attribute_names(aws_sdk_sqs::types::QueueAttributeName::All)
+        .message_attribute_names("All")
+        .send()
+        .await
+        .map_err(|e| format!("Failed to receive messages: {}", e))?;
+
+    let messages = response
+        .messages()
+        .iter()
+        .filter_map(|msg| {
+            Some(SqsMessage {
+                message_id: msg.message_id()?.to_string(),
+                body: msg.body()?.to_string(),
+                receipt_handle: msg.receipt_handle()?.to_string(),
+                attributes: msg
+                    .attributes()
+                    .map(|attrs| {
+                        attrs
+                            .iter()
+                            .map(|(k, v)| (format!("{:?}", k), v.clone()))
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+                message_attributes: msg
+                    .message_attributes()
+                    .map(|attrs| {
+                        attrs
+                            .iter()
+                            .map(|(k, v)| {
+                                (
+                                    k.clone(),
+                                    v.string_value()
+                                        .unwrap_or_default()
+                                        .to_string(),
+                                )
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+                sent_timestamp: msg
+                    .attributes()
+                    .and_then(|a| {
+                        a.get(&aws_sdk_sqs::types::MessageSystemAttributeName::SentTimestamp)
+                    })
+                    .and_then(|t| t.parse::<i64>().ok())
+                    .unwrap_or(0),
+            })
+        })
+        .collect();
+
+    Ok(messages)
 }
