@@ -28,6 +28,7 @@ export const Sidebar: React.FC = () => {
   const [profiles, setProfiles] = useState<string[]>([]);
   const [queues, setQueues] = useState<QueueInfo[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isDiscovering, setIsDiscovering] = useState(false);
 
   useEffect(() => {
     loadProfiles();
@@ -58,6 +59,7 @@ export const Sidebar: React.FC = () => {
   };
 
   const discoverQueues = async () => {
+    setIsDiscovering(true);
     try {
       const result = await invoke<QueueInfo[]>('list_queues', {
         profile: settings.profile,
@@ -74,6 +76,8 @@ export const Sidebar: React.FC = () => {
         message: String(error),
         suggestion: 'Verify AWS credentials and region',
       });
+    } finally {
+      setIsDiscovering(false);
     }
   };
 
@@ -104,14 +108,15 @@ export const Sidebar: React.FC = () => {
   );
 
   return (
-    <div className="w-64 bg-gray-100 border-r border-gray-300 flex flex-col h-screen">
-      <div className="p-4 space-y-3">
+    <div className="w-72 bg-gray-50 border-r border-gray-200 flex flex-col h-screen">
+      <div className="p-4 space-y-3 bg-white border-b border-gray-200 shadow-sm">
+        <h2 className="text-lg font-bold text-gray-800 mb-3">AWS SQS Viewer</h2>
         <div>
-          <label className="block text-sm font-medium mb-1">Profile</label>
+          <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Profile</label>
           <select
             value={settings.profile}
             onChange={(e) => updateSettings({ profile: e.target.value })}
-            className="w-full px-2 py-1 border rounded"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {profiles.map((p) => (
               <option key={p} value={p}>
@@ -122,11 +127,11 @@ export const Sidebar: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Region</label>
+          <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Region</label>
           <select
             value={settings.region}
             onChange={(e) => updateSettings({ region: e.target.value })}
-            className="w-full px-2 py-1 border rounded"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {AWS_REGIONS.map((r) => (
               <option key={r} value={r}>
@@ -138,16 +143,27 @@ export const Sidebar: React.FC = () => {
 
         <button
           onClick={discoverQueues}
-          className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
+          disabled={isDiscovering}
+          className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
         >
-          Discover Queues
+          {isDiscovering ? (
+            <span className="flex items-center justify-center gap-2">
+              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+              Discovering...
+            </span>
+          ) : (
+            'Discover Queues'
+          )}
         </button>
       </div>
 
       {favorites.length > 0 && (
-        <div className="px-4 py-2">
-          <h3 className="text-sm font-semibold mb-2">Favorites</h3>
-          <div className="space-y-1">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">⭐ Favorites</h3>
+          <div className="space-y-1.5">
             {favorites.map((fav) => (
               <div
                 key={fav.url}
@@ -159,9 +175,9 @@ export const Sidebar: React.FC = () => {
                     arn: '',
                   })
                 }
-                className="px-2 py-1 text-sm bg-white rounded cursor-pointer hover:bg-gray-50 flex items-center justify-between"
+                className="px-3 py-2 text-sm bg-white rounded-md cursor-pointer hover:bg-blue-50 hover:border-blue-200 flex items-center justify-between transition-colors border border-gray-200 shadow-sm"
               >
-                <span className="truncate">{fav.name}</span>
+                <span className="truncate font-medium text-gray-700">{fav.name}</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -172,7 +188,7 @@ export const Sidebar: React.FC = () => {
                       arn: '',
                     });
                   }}
-                  className="text-yellow-500"
+                  className="text-yellow-500 hover:text-yellow-600 transition-colors text-lg"
                 >
                   ★
                 </button>
@@ -183,36 +199,41 @@ export const Sidebar: React.FC = () => {
       )}
 
       {queues.length > 0 && (
-        <div className="px-4 py-2 flex-1 overflow-y-auto">
-          <input
-            type="text"
-            placeholder="Search queues..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-2 py-1 mb-2 border rounded text-sm"
-          />
-          <div className="space-y-1">
+        <div className="px-4 py-3 flex-1 overflow-y-auto">
+          <div className="mb-3">
+            <input
+              type="text"
+              placeholder="🔍 Search queues..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="text-xs text-gray-500 mt-1">
+              {filteredQueues.length} of {queues.length} queues
+            </div>
+          </div>
+          <div className="space-y-1.5">
             {filteredQueues.map((queue) => (
               <div
                 key={queue.url}
                 onClick={() => setSelectedQueue(queue)}
-                className={`px-2 py-1 text-sm rounded cursor-pointer flex items-center justify-between ${
+                className={`px-3 py-2 text-sm rounded-md cursor-pointer flex items-center justify-between transition-colors ${
                   selectedQueue?.url === queue.url
-                    ? 'bg-blue-100'
-                    : 'bg-white hover:bg-gray-50'
-                }`}
+                    ? 'bg-blue-100 border-blue-300 shadow-sm'
+                    : 'bg-white hover:bg-gray-100 border-gray-200'
+                } border`}
               >
-                <span className="truncate">{queue.name}</span>
+                <span className="truncate font-medium text-gray-700">{queue.name}</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleFavorite(queue);
                   }}
-                  className={
+                  className={`transition-colors text-lg ${
                     favorites.some((f) => f.url === queue.url)
-                      ? 'text-yellow-500'
-                      : 'text-gray-300'
-                  }
+                      ? 'text-yellow-500 hover:text-yellow-600'
+                      : 'text-gray-300 hover:text-gray-400'
+                  }`}
                 >
                   ★
                 </button>

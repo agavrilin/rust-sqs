@@ -26,6 +26,9 @@ export const MessageTable: React.FC<{
 
   useEffect(() => {
     if (selectedQueue) {
+      // Clear previous queue's messages
+      setMessages([]);
+      setCurrentPage(0);
       loadQueueStats();
     }
   }, [selectedQueue]);
@@ -124,51 +127,68 @@ export const MessageTable: React.FC<{
 
   return (
     <div className="flex-1 flex flex-col">
-      <div className="border-b p-4 space-y-2">
+      <div className="border-b bg-white p-4 space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold">{selectedQueue.name}</h2>
+            <h2 className="text-lg font-semibold text-gray-800">{selectedQueue.name}</h2>
             {queueStats && (
-              <div className="text-sm text-gray-600">
-                Available: {queueStats.approximate_messages} | In Flight:{' '}
-                {queueStats.approximate_messages_not_visible}
+              <div className="flex gap-3 mt-1">
+                <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                  Available: {queueStats.approximate_messages}
+                </span>
+                <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">
+                  In Flight: {queueStats.approximate_messages_not_visible}
+                </span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center space-x-2">
-            <label className="text-sm">Batch Size:</label>
-            <select
-              value={settings.batchSize}
-              onChange={(e) =>
-                updateSettings({ batchSize: Number(e.target.value) })
-              }
-              className="px-2 py-1 border rounded"
-            >
-              {[1, 2, 5, 10].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm font-medium text-gray-700">Batch:</label>
+              <select
+                value={settings.batchSize}
+                onChange={(e) =>
+                  updateSettings({ batchSize: Number(e.target.value) })
+                }
+                className="px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {[1, 2, 5, 10].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <button
               onClick={loadMessages}
               disabled={loading}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+              className="px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium shadow-sm"
             >
-              {loading ? 'Loading...' : 'Load Messages'}
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Loading...
+                </span>
+              ) : (
+                'Load Messages'
+              )}
             </button>
 
-            <label className="flex items-center space-x-2">
+            <label className="flex items-center space-x-2 px-3 py-1.5 bg-gray-100 rounded-md cursor-pointer hover:bg-gray-200 transition-colors">
               <input
                 type="checkbox"
                 checked={settings.pollingEnabled}
                 onChange={(e) =>
                   updateSettings({ pollingEnabled: e.target.checked })
                 }
+                className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
               />
-              <span className="text-sm">Poll</span>
+              <span className="text-sm font-medium text-gray-700">Auto-poll</span>
             </label>
           </div>
         </div>
@@ -185,28 +205,48 @@ export const MessageTable: React.FC<{
             </tr>
           </thead>
           <tbody>
-            {paginatedMessages.map((msg) => (
-              <tr
-                key={msg.message_id}
-                onClick={() => onSelectMessage(msg)}
-                className="border-b hover:bg-gray-50 cursor-pointer"
-              >
-                <td className="px-4 py-2 text-sm font-mono truncate max-w-xs">
-                  {msg.message_id}
-                </td>
-                <td className="px-4 py-2 text-sm">
-                  {format(msg.sent_timestamp, 'yyyy-MM-dd HH:mm:ss')}
-                </td>
-                <td className="px-4 py-2 text-sm truncate max-w-md">
-                  {msg.body.substring(0, 100)}
-                </td>
-                <td className="px-4 py-2 text-sm">
-                  <span className="px-2 py-1 bg-gray-200 rounded text-xs">
-                    {Object.keys(msg.attributes).length}
-                  </span>
+            {loading && paginatedMessages.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center">
+                  <div className="flex items-center justify-center gap-2 text-gray-500">
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    Loading messages...
+                  </div>
                 </td>
               </tr>
-            ))}
+            ) : paginatedMessages.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
+                  No messages loaded. Click "Load Messages" to fetch messages from the queue.
+                </td>
+              </tr>
+            ) : (
+              paginatedMessages.map((msg) => (
+                <tr
+                  key={msg.message_id}
+                  onClick={() => onSelectMessage(msg)}
+                  className="border-b hover:bg-gray-50 cursor-pointer transition-colors"
+                >
+                  <td className="px-4 py-2 text-sm font-mono truncate max-w-xs">
+                    {msg.message_id}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {format(msg.sent_timestamp, 'yyyy-MM-dd HH:mm:ss')}
+                  </td>
+                  <td className="px-4 py-2 text-sm truncate max-w-md">
+                    {msg.body.substring(0, 100)}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    <span className="px-2 py-1 bg-gray-200 rounded text-xs">
+                      {Object.keys(msg.attributes).length}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

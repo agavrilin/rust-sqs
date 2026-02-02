@@ -26,6 +26,22 @@ export const MessageDetail: React.FC<{
     }
   };
 
+  const renderJSONWithSyntaxHighlight = (jsonString: string) => {
+    try {
+      const formatted = formatJSON(jsonString);
+      // Simple syntax highlighting by replacing patterns
+      const highlighted = formatted
+        .replace(/"([^"]+)":/g, '<span class="text-blue-600">"$1"</span>:')
+        .replace(/: "([^"]*)"/g, ': <span class="text-green-600">"$1"</span>')
+        .replace(/: (\d+)/g, ': <span class="text-purple-600">$1</span>')
+        .replace(/: (true|false|null)/g, ': <span class="text-orange-600">$1</span>');
+
+      return <pre className="text-xs font-mono bg-gray-900 text-gray-100 p-4 rounded overflow-x-auto" dangerouslySetInnerHTML={{ __html: highlighted }} />;
+    } catch {
+      return <pre className="text-xs font-mono bg-gray-900 text-gray-100 p-4 rounded overflow-x-auto">{jsonString}</pre>;
+    }
+  };
+
   const copyToClipboard = () => {
     navigator.clipboard.writeText(message.body);
   };
@@ -87,11 +103,9 @@ export const MessageDetail: React.FC<{
               </button>
             </div>
             {isJSON(message.body) ? (
-              <pre className="text-xs font-mono bg-gray-50 p-3 rounded overflow-x-auto">
-                {formatJSON(message.body)}
-              </pre>
+              renderJSONWithSyntaxHighlight(message.body)
             ) : (
-              <div className="text-sm whitespace-pre-wrap break-words">
+              <div className="text-sm whitespace-pre-wrap break-words bg-gray-50 p-3 rounded">
                 {message.body}
               </div>
             )}
@@ -101,13 +115,13 @@ export const MessageDetail: React.FC<{
         {activeTab === 'attributes' && (
           <div className="space-y-2">
             {Object.entries(message.attributes).map(([key, value]) => (
-              <div key={key} className="text-sm">
-                <div className="font-medium text-gray-700">{key}</div>
-                <div className="text-gray-600 font-mono">{value}</div>
+              <div key={key} className="bg-gray-50 p-3 rounded border border-gray-200">
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{key}</div>
+                <div className="text-sm text-gray-800 font-mono break-all">{value}</div>
               </div>
             ))}
             {Object.keys(message.attributes).length === 0 && (
-              <div className="text-sm text-gray-500">No attributes</div>
+              <div className="text-sm text-gray-500 text-center py-8">No attributes</div>
             )}
           </div>
         )}
@@ -115,13 +129,13 @@ export const MessageDetail: React.FC<{
         {activeTab === 'msgAttributes' && (
           <div className="space-y-2">
             {Object.entries(message.message_attributes).map(([key, value]) => (
-              <div key={key} className="text-sm">
-                <div className="font-medium text-gray-700">{key}</div>
-                <div className="text-gray-600 font-mono">{value}</div>
+              <div key={key} className="bg-gray-50 p-3 rounded border border-gray-200">
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{key}</div>
+                <div className="text-sm text-gray-800 font-mono break-all">{value}</div>
               </div>
             ))}
             {Object.keys(message.message_attributes).length === 0 && (
-              <div className="text-sm text-gray-500">No message attributes</div>
+              <div className="text-sm text-gray-500 text-center py-8">No message attributes</div>
             )}
           </div>
         )}
