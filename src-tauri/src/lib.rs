@@ -1,6 +1,7 @@
 mod models;
 mod aws;
 mod commands;
+mod favorites;
 
 use commands::{list_aws_profiles, list_queues, get_queue_attributes, receive_messages};
 
