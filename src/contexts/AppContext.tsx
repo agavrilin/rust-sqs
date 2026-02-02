@@ -20,7 +20,7 @@ interface AppContextType {
   setQueueStats: (stats: QueueStats | null) => void;
 
   messages: SqsMessage[];
-  setMessages: (messages: SqsMessage[]) => void;
+  setMessages: (messages: SqsMessage[] | ((prev: SqsMessage[]) => SqsMessage[])) => void;
 
   favorites: FavoriteQueue[];
   setFavorites: (favorites: FavoriteQueue[]) => void;
