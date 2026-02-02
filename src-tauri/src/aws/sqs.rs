@@ -1,4 +1,4 @@
-use crate::models::{QueueInfo, SqsMessage};
+use crate::models::{QueueInfo, QueueStats, SqsMessage};
 use aws_sdk_sqs::Client;
 
 pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>, String> {
@@ -106,4 +106,39 @@ pub async fn receive_messages(
         .collect();
 
     Ok(messages)
+}
+
+pub async fn get_queue_stats(
+    client: &Client,
+    queue_url: &str,
+) -> Result<QueueStats, String> {
+    let response = client
+        .get_queue_attributes()
+        .queue_url(queue_url)
+        .attribute_names(aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessages)
+        .attribute_names(aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessagesNotVisible)
+        .attribute_names(aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessagesDelayed)
+        .send()
+        .await
+        .map_err(|e| format!("Failed to get queue attributes: {}", e))?;
+
+    let empty_map = std::collections::HashMap::new();
+    let attrs = response.attributes().unwrap_or(&empty_map);
+
+    let stats = QueueStats {
+        approximate_messages: attrs
+            .get(&aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessages)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0),
+        approximate_messages_not_visible: attrs
+            .get(&aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessagesNotVisible)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0),
+        approximate_messages_delayed: attrs
+            .get(&aws_sdk_sqs::types::QueueAttributeName::ApproximateNumberOfMessagesDelayed)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0),
+    };
+
+    Ok(stats)
 }
