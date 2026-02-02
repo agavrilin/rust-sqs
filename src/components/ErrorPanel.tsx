@@ -1,9 +1,10 @@
 import React from 'react';
 import { format } from 'date-fns';
 import { useAppContext } from '../contexts/AppContext';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { AlertCircle, X, Lightbulb } from 'lucide-react';
+import { Button, Badge, Alert, Space, Typography } from 'antd';
+import { CloseOutlined, WarningOutlined, BulbOutlined } from '@ant-design/icons';
+
+const { Text } = Typography;
 
 export const ErrorPanel: React.FC = () => {
   const { errors, clearErrors } = useAppContext();
@@ -11,56 +12,64 @@ export const ErrorPanel: React.FC = () => {
   if (errors.length === 0) return null;
 
   return (
-    <div className="border-t border-macos-red/20 bg-gradient-to-r from-macos-red/5 to-macos-pink/5">
-      <div className="p-4 flex items-center justify-between border-b border-macos-red/20 bg-white/50 backdrop-blur-sm">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-macos-red to-macos-pink flex items-center justify-center shadow-lg">
-            <AlertCircle className="w-4 h-4 text-white" />
+    <div style={{ borderTop: '1px solid rgba(239, 68, 68, 0.2)', background: 'linear-gradient(90deg, rgba(239, 68, 68, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%)' }}>
+      <div style={{ padding: '20px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(239, 68, 68, 0.2)', background: 'rgba(255,255,255,0.5)', backdropFilter: 'blur(4px)' }}>
+        <Space>
+          <div style={{
+            width: 32,
+            height: 32,
+            borderRadius: 8,
+            background: 'linear-gradient(135deg, #ef4444 0%, #ec4899 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 12px rgba(239, 68, 68, 0.3)'
+          }}>
+            <WarningOutlined style={{ fontSize: 16, color: 'white' }} />
           </div>
-          <h3 className="font-bold text-macos-gray-900">Errors</h3>
-          <Badge variant="destructive" className="ml-2">
-            {errors.length}
-          </Badge>
-        </div>
-        <Button variant="outline" size="sm" onClick={clearErrors}>
-          <X className="w-4 h-4" />
+          <Text strong style={{ fontSize: 16 }}>Errors</Text>
+          <Badge count={errors.length} style={{ backgroundColor: '#ef4444' }} />
+        </Space>
+        <Button
+          icon={<CloseOutlined />}
+          onClick={clearErrors}
+        >
           Clear All
         </Button>
       </div>
-      <div className="max-h-64 overflow-y-auto p-4 space-y-3">
-        {errors.map((error, index) => (
-          <div key={index} className="bg-white p-4 rounded-xl border border-macos-red/20 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5">
-                <AlertCircle className="w-5 h-5 text-macos-red" />
-              </div>
-              <div className="flex-1 space-y-2">
-                <div>
-                  <div className="text-sm font-bold text-macos-red">
-                    {error.operation}
+      <div style={{ maxHeight: 256, overflowY: 'auto', padding: '24px 32px' }}>
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          {errors.map((error, index) => (
+            <Alert
+              key={index}
+              message={
+                <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text strong type="danger">{error.operation}</Text>
+                    <Badge count={format(error.timestamp, 'HH:mm:ss')} style={{ backgroundColor: '#d1d5db', color: '#374151' }} />
                   </div>
-                  <div className="text-sm text-macos-gray-700 mt-1">{error.message}</div>
-                </div>
-                {error.awsError && (
-                  <div className="text-xs font-mono bg-macos-gray-900 text-macos-gray-100 p-2 rounded">
-                    {error.awsError}
-                  </div>
-                )}
-                {error.suggestion && (
-                  <div className="flex items-start gap-2 bg-macos-yellow/10 border border-macos-yellow/30 p-2 rounded-lg">
-                    <Lightbulb className="w-4 h-4 text-macos-orange mt-0.5" />
-                    <div className="text-xs text-macos-gray-700 font-medium">
-                      {error.suggestion}
-                    </div>
-                  </div>
-                )}
-              </div>
-              <Badge variant="outline" className="text-xs">
-                {format(error.timestamp, 'HH:mm:ss')}
-              </Badge>
-            </div>
-          </div>
-        ))}
+                  <Text>{error.message}</Text>
+                  {error.awsError && (
+                    <Text code style={{ fontSize: 11, display: 'block', background: '#1f2937', color: '#f3f4f6', padding: 8, borderRadius: 4 }}>
+                      {error.awsError}
+                    </Text>
+                  )}
+                  {error.suggestion && (
+                    <Alert
+                      message={error.suggestion}
+                      type="warning"
+                      icon={<BulbOutlined />}
+                      style={{ marginTop: 8 }}
+                      showIcon
+                    />
+                  )}
+                </Space>
+              }
+              type="error"
+              showIcon
+            />
+          ))}
+        </Space>
       </div>
     </div>
   );

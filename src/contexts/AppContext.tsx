@@ -41,10 +41,10 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<AppSettings>({
     profile: 'default',
-    region: 'us-east-1',
+    region: 'us-west-2',
     batchSize: 10,
     pollingEnabled: false,
-    pollingInterval: 30,
+    pollingInterval: 15,
   });
 
   const [selectedQueue, setSelectedQueue] = useState<QueueInfo | null>(null);

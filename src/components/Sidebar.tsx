@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useAppContext } from '../contexts/AppContext';
 import { QueueInfo } from '../types';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { Loader2, Star, Search, Cloud } from 'lucide-react';
+import { Button, Select, Input, Badge, Space, Typography, List } from 'antd';
+import { SearchOutlined, CloudServerOutlined, StarFilled, StarOutlined } from '@ant-design/icons';
+
+const { Title, Text } = Typography;
 
 const AWS_REGIONS = [
   'us-east-1',
@@ -111,189 +112,200 @@ export const Sidebar: React.FC = () => {
   );
 
   return (
-    <div className="w-80 bg-gradient-to-b from-violet-50 via-fuchsia-50 to-pink-50 border-r border-white/50 flex flex-col h-screen backdrop-blur-xl shadow-xl">
-      <div className="p-5 space-y-4 bg-white/90 backdrop-blur-xl border-b border-white/50 shadow-lg">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-2xl">
-              <Cloud className="w-7 h-7 text-white" />
+    <div className="bg-gradient-to-b from-violet-50 via-fuchsia-50 to-pink-50 border-r border-gray-200 flex flex-col h-screen" style={{ overflow: 'hidden', width: '100%', boxShadow: '4px 0 20px rgba(0, 0, 0, 0.08)' }}>
+      <div style={{ padding: '24px', background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)', borderBottom: '1px solid rgba(139, 92, 246, 0.1)' }}>
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-2xl">
+                <CloudServerOutlined style={{ fontSize: 24, color: 'white' }} />
+              </div>
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 blur-lg opacity-50"></div>
             </div>
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 blur-lg opacity-50"></div>
+            <div>
+              <Title level={4} style={{ margin: 0, background: 'linear-gradient(90deg, #7c3aed 0%, #d946ef 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700 }}>
+                SQS Viewer
+              </Title>
+              <Text type="secondary" style={{ fontSize: 12 }}>Amazon Web Services</Text>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">SQS Viewer</h2>
-            <p className="text-xs text-macos-gray-500 font-medium">Amazon Web Services</p>
-          </div>
-        </div>
 
-        <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text mb-1.5">AWS Profile</label>
-            <select
+            <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 8, background: 'linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              AWS Profile
+            </Text>
+            <Select
               value={settings.profile}
-              onChange={(e) => updateSettings({ profile: e.target.value })}
-              className="w-full px-3 py-2.5 border-2 border-indigo-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white shadow-lg transition-all font-medium"
-            >
-              {profiles.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => updateSettings({ profile: value })}
+              style={{ width: '100%' }}
+              size="large"
+              options={profiles.map(p => ({ label: p, value: p }))}
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-transparent bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text mb-1.5">AWS Region</label>
-            <select
+            <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 8, background: 'linear-gradient(90deg, #2563eb 0%, #06b6d4 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              AWS Region
+            </Text>
+            <Select
               value={settings.region}
-              onChange={(e) => updateSettings({ region: e.target.value })}
-              className="w-full px-3 py-2.5 border-2 border-blue-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white shadow-lg transition-all font-medium"
-            >
-              {AWS_REGIONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => updateSettings({ region: value })}
+              style={{ width: '100%' }}
+              size="large"
+              options={AWS_REGIONS.map(r => ({ label: r, value: r }))}
+            />
           </div>
 
           <Button
+            type="primary"
+            size="large"
+            block
             onClick={discoverQueues}
-            disabled={isDiscovering}
-            className="w-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 hover:from-violet-600 hover:via-purple-600 hover:to-fuchsia-600 text-white border-0 shadow-2xl hover:shadow-3xl transition-all font-bold text-base py-6"
+            loading={isDiscovering}
+            icon={isDiscovering ? null : <SearchOutlined />}
+            style={{
+              height: 48,
+              background: 'linear-gradient(90deg, #7c3aed 0%, #a855f7 50%, #d946ef 100%)',
+              border: 'none',
+              fontWeight: 700,
+              fontSize: 15,
+              boxShadow: '0 10px 40px rgba(168, 85, 247, 0.4)'
+            }}
           >
-            {isDiscovering ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Discovering...
-              </>
-            ) : (
-              <>
-                <Search className="w-5 h-5" />
-                Discover Queues
-              </>
-            )}
+            {isDiscovering ? 'Discovering...' : 'Discover Queues'}
           </Button>
-        </div>
+        </Space>
       </div>
 
       {favorites.length > 0 && (
-        <div className="px-5 py-4 border-b border-white/50 bg-gradient-to-r from-amber-100/80 via-yellow-100/80 to-orange-100/80 backdrop-blur-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-transparent bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text uppercase tracking-wide flex items-center gap-2">
-              <Star className="w-5 h-5 text-amber-500 fill-amber-400 drop-shadow-lg" />
-              Favorites
-            </h3>
-            <Badge className="text-xs bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg font-bold">
-              {favorites.length}
-            </Badge>
+        <div style={{
+          padding: '16px 20px',
+          borderBottom: '1px solid rgba(251, 191, 36, 0.2)',
+          background: 'linear-gradient(90deg, rgba(254, 243, 199, 0.5) 0%, rgba(254, 215, 170, 0.5) 100%)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <Space>
+              <StarFilled style={{ fontSize: 16, color: '#f59e0b' }} />
+              <Text strong style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 }}>Favorites</Text>
+            </Space>
+            <Badge count={favorites.length} style={{ backgroundColor: '#f59e0b' }} />
           </div>
-          <div className="space-y-2">
-            {favorites.map((fav) => (
-              <div
-                key={fav.url}
-                onClick={() =>
-                  setSelectedQueue({
-                    name: fav.name,
-                    url: fav.url,
-                    region: fav.region,
-                    arn: '',
-                  })
-                }
-                className="group px-4 py-3 text-sm bg-white rounded-2xl cursor-pointer hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50 hover:shadow-xl flex items-center justify-between transition-all border-2 border-amber-200 hover:border-amber-400 shadow-md"
+          <List
+            size="small"
+            dataSource={favorites}
+            renderItem={(fav) => (
+              <List.Item
+                onClick={() => setSelectedQueue({ name: fav.name, url: fav.url, region: fav.region, arn: '' })}
+                style={{
+                  padding: '12px 16px',
+                  marginBottom: 8,
+                  borderRadius: 16,
+                  cursor: 'pointer',
+                  background: 'white',
+                  border: '2px solid rgba(251, 191, 36, 0.3)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  transition: 'all 0.3s'
+                }}
+                className="hover:shadow-lg"
+                actions={[
+                  <StarFilled
+                    key="star"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite({ name: fav.name, url: fav.url, region: fav.region, arn: '' });
+                    }}
+                    style={{ fontSize: 18, color: '#f59e0b' }}
+                  />
+                ]}
               >
-                <span className="truncate font-bold text-macos-gray-800 group-hover:text-orange-600">{fav.name}</span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleFavorite({
-                      name: fav.name,
-                      url: fav.url,
-                      region: fav.region,
-                      arn: '',
-                    });
-                  }}
-                  className="transition-transform hover:scale-125 hover:rotate-12"
-                >
-                  <Star className="w-5 h-5 text-amber-500 fill-amber-400 drop-shadow-lg" />
-                </button>
-              </div>
-            ))}
-          </div>
+                <Text strong style={{ color: '#92400e' }}>{fav.name}</Text>
+              </List.Item>
+            )}
+          />
         </div>
       )}
 
       {queues.length > 0 && (
-        <div className="px-5 py-4 flex-1 overflow-y-auto">
-          <div className="mb-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-violet-400" />
-              <input
-                type="text"
-                placeholder="Search queues..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 border-2 border-violet-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white shadow-lg transition-all font-medium placeholder:text-violet-300"
-              />
-            </div>
-            <div className="flex items-center justify-between mt-3">
-              <span className="text-xs font-semibold text-macos-gray-600">
-                <span className="text-transparent bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text font-bold">{filteredQueues.length}</span> of {queues.length} queues
-              </span>
+        <div className="flex-1" style={{ overflow: 'auto', padding: '20px 24px' }}>
+          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Input
+              placeholder="Search queues..."
+              prefix={<SearchOutlined style={{ color: '#a78bfa' }} />}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              size="large"
+              style={{ borderRadius: 12, borderColor: '#ddd6fe', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                <Text strong style={{ background: 'linear-gradient(90deg, #7c3aed 0%, #a855f7 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {filteredQueues.length}
+                </Text> of {queues.length} queues
+              </Text>
               {filteredQueues.length !== queues.length && (
-                <Badge className="text-xs bg-gradient-to-r from-pink-400 to-rose-500 text-white shadow-md">
-                  Filtered
-                </Badge>
+                <Badge count="Filtered" style={{ backgroundColor: '#ec4899' }} />
               )}
             </div>
-          </div>
-          <div className="space-y-2">
-            {filteredQueues.map((queue, index) => {
+          </Space>
+
+          <List
+            style={{ marginTop: 16 }}
+            size="small"
+            dataSource={filteredQueues}
+            renderItem={(queue, index) => {
               const gradients = [
-                'from-blue-400 to-cyan-600',
-                'from-violet-400 to-purple-600',
-                'from-emerald-400 to-teal-600',
-                'from-pink-400 to-rose-600',
-                'from-amber-400 to-orange-600',
-                'from-indigo-400 to-blue-600',
+                'linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)',
+                'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)',
+                'linear-gradient(135deg, #10b981 0%, #14b8a6 100%)',
+                'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+                'linear-gradient(135deg, #f59e0b 0%, #f97316 100%)',
+                'linear-gradient(135deg, #6366f1 0%, #3b82f6 100%)',
               ];
               const gradient = gradients[index % gradients.length];
               const isSelected = selectedQueue?.url === queue.url;
 
               return (
-                <div
-                  key={queue.url}
+                <List.Item
                   onClick={() => setSelectedQueue(queue)}
-                  className={`group px-4 py-3 text-sm rounded-2xl cursor-pointer flex items-center justify-between transition-all border-2 ${
-                    isSelected
-                      ? `bg-gradient-to-r ${gradient} border-transparent shadow-xl text-white`
-                      : 'bg-white hover:bg-gradient-to-r hover:from-violet-50 hover:to-purple-50 hover:shadow-lg border-macos-gray-200'
-                  }`}
-                >
-                  <span className={`truncate font-bold ${
-                    isSelected
-                      ? 'text-white'
-                      : 'text-macos-gray-800 group-hover:text-violet-700'
-                  }`}>
-                    {queue.name}
-                  </span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFavorite(queue);
-                    }}
-                    className="transition-transform hover:scale-125 hover:rotate-12"
-                  >
-                    {favorites.some((f) => f.url === queue.url) ? (
-                      <Star className="w-5 h-5 text-amber-400 fill-amber-300 drop-shadow-lg" />
+                  style={{
+                    padding: '12px 16px',
+                    marginBottom: 8,
+                    borderRadius: 16,
+                    cursor: 'pointer',
+                    background: isSelected ? gradient : 'white',
+                    border: isSelected ? 'none' : '2px solid #e5e7eb',
+                    boxShadow: isSelected ? '0 8px 24px rgba(124, 58, 237, 0.3)' : '0 2px 8px rgba(0,0,0,0.04)',
+                    transition: 'all 0.3s',
+                    color: isSelected ? 'white' : 'inherit'
+                  }}
+                  className="hover:shadow-lg"
+                  actions={[
+                    favorites.some((f) => f.url === queue.url) ? (
+                      <StarFilled
+                        key="star"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(queue);
+                        }}
+                        style={{ fontSize: 18, color: '#fbbf24' }}
+                      />
                     ) : (
-                      <Star className={`w-5 h-5 ${isSelected ? 'text-white/60' : 'text-macos-gray-300'} group-hover:text-amber-300`} />
-                    )}
-                  </button>
-                </div>
+                      <StarOutlined
+                        key="star"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(queue);
+                        }}
+                        style={{ fontSize: 18, color: isSelected ? 'rgba(255,255,255,0.6)' : '#d1d5db' }}
+                      />
+                    )
+                  ]}
+                >
+                  <Text strong style={{ color: isSelected ? 'white' : '#1f2937' }}>{queue.name}</Text>
+                </List.Item>
               );
-            })}
-          </div>
+            }}
+          />
         </div>
       )}
     </div>
