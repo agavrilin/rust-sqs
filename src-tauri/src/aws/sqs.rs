@@ -28,30 +28,13 @@ pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>
             .unwrap_or("unknown")
             .to_string();
 
-        // Try to get queue ARN (optional - don't fail if this doesn't work)
-        let arn = match client
-            .get_queue_attributes()
-            .queue_url(url)
-            .attribute_names(aws_sdk_sqs::types::QueueAttributeName::QueueArn)
-            .send()
-            .await
-        {
-            Ok(attrs) => attrs
-                .attributes()
-                .and_then(|a| a.get(&aws_sdk_sqs::types::QueueAttributeName::QueueArn))
-                .map(|s| s.to_string())
-                .unwrap_or_default(),
-            Err(e) => {
-                println!("Warning: Could not get ARN for queue {}: {}", name, e);
-                String::new() // Use empty string if we can't get the ARN
-            }
-        };
-
+        // Skip ARN fetching during initial listing to avoid 625+ API calls
+        // ARN can be fetched later if needed when a specific queue is selected
         queues.push(QueueInfo {
             name,
             url: url.to_string(),
             region: region.to_string(),
-            arn,
+            arn: String::new(), // Empty ARN for now
         });
     }
 
