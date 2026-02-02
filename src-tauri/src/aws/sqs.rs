@@ -25,20 +25,24 @@ pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>
             .unwrap_or("unknown")
             .to_string();
 
-        // Get queue ARN
-        let attrs = client
+        // Try to get queue ARN (optional - don't fail if this doesn't work)
+        let arn = match client
             .get_queue_attributes()
             .queue_url(url)
             .attribute_names(aws_sdk_sqs::types::QueueAttributeName::QueueArn)
             .send()
             .await
-            .map_err(|e| format!("Failed to get queue attributes: {}", e))?;
-
-        let arn = attrs
-            .attributes()
-            .and_then(|a| a.get(&aws_sdk_sqs::types::QueueAttributeName::QueueArn))
-            .map(|s| s.to_string())
-            .unwrap_or_default();
+        {
+            Ok(attrs) => attrs
+                .attributes()
+                .and_then(|a| a.get(&aws_sdk_sqs::types::QueueAttributeName::QueueArn))
+                .map(|s| s.to_string())
+                .unwrap_or_default(),
+            Err(e) => {
+                println!("Warning: Could not get ARN for queue {}: {}", name, e);
+                String::new() // Use empty string if we can't get the ARN
+            }
+        };
 
         queues.push(QueueInfo {
             name,
