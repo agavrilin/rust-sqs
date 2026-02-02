@@ -111,25 +111,28 @@ export const Sidebar: React.FC = () => {
   );
 
   return (
-    <div className="w-80 bg-gradient-to-b from-macos-gray-50 to-white border-r border-macos-gray-200 flex flex-col h-screen backdrop-blur-xl">
-      <div className="p-5 space-y-4 bg-white/80 backdrop-blur-md border-b border-macos-gray-200 shadow-sm">
+    <div className="w-80 bg-gradient-to-b from-violet-50 via-fuchsia-50 to-pink-50 border-r border-white/50 flex flex-col h-screen backdrop-blur-xl shadow-xl">
+      <div className="p-5 space-y-4 bg-white/90 backdrop-blur-xl border-b border-white/50 shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-macos-blue to-macos-purple flex items-center justify-center shadow-lg">
-            <Cloud className="w-6 h-6 text-white" />
+          <div className="relative">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-2xl">
+              <Cloud className="w-7 h-7 text-white" />
+            </div>
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 blur-lg opacity-50"></div>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-macos-gray-900">SQS Viewer</h2>
-            <p className="text-xs text-macos-gray-500">Amazon Web Services</p>
+            <h2 className="text-lg font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">SQS Viewer</h2>
+            <p className="text-xs text-macos-gray-500 font-medium">Amazon Web Services</p>
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-macos-gray-600 mb-1.5">AWS Profile</label>
+            <label className="block text-xs font-bold text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text mb-1.5">AWS Profile</label>
             <select
               value={settings.profile}
               onChange={(e) => updateSettings({ profile: e.target.value })}
-              className="w-full px-3 py-2.5 border border-macos-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-macos-blue focus:border-transparent bg-white shadow-sm transition-all"
+              className="w-full px-3 py-2.5 border-2 border-indigo-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white shadow-lg transition-all font-medium"
             >
               {profiles.map((p) => (
                 <option key={p} value={p}>
@@ -140,11 +143,11 @@ export const Sidebar: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-macos-gray-600 mb-1.5">AWS Region</label>
+            <label className="block text-xs font-bold text-transparent bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text mb-1.5">AWS Region</label>
             <select
               value={settings.region}
               onChange={(e) => updateSettings({ region: e.target.value })}
-              className="w-full px-3 py-2.5 border border-macos-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-macos-blue focus:border-transparent bg-white shadow-sm transition-all"
+              className="w-full px-3 py-2.5 border-2 border-blue-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white shadow-lg transition-all font-medium"
             >
               {AWS_REGIONS.map((r) => (
                 <option key={r} value={r}>
@@ -154,15 +157,19 @@ export const Sidebar: React.FC = () => {
             </select>
           </div>
 
-          <Button onClick={discoverQueues} disabled={isDiscovering} className="w-full">
+          <Button
+            onClick={discoverQueues}
+            disabled={isDiscovering}
+            className="w-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 hover:from-violet-600 hover:via-purple-600 hover:to-fuchsia-600 text-white border-0 shadow-2xl hover:shadow-3xl transition-all font-bold text-base py-6"
+          >
             {isDiscovering ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Discovering...
               </>
             ) : (
               <>
-                <Search className="w-4 h-4" />
+                <Search className="w-5 h-5" />
                 Discover Queues
               </>
             )}
@@ -171,13 +178,13 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {favorites.length > 0 && (
-        <div className="px-5 py-4 border-b border-macos-gray-200 bg-gradient-to-r from-macos-yellow/5 to-macos-orange/5">
+        <div className="px-5 py-4 border-b border-white/50 bg-gradient-to-r from-amber-100/80 via-yellow-100/80 to-orange-100/80 backdrop-blur-sm">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-macos-gray-700 uppercase tracking-wide flex items-center gap-2">
-              <Star className="w-4 h-4 text-macos-yellow fill-macos-yellow" />
+            <h3 className="text-xs font-bold text-transparent bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text uppercase tracking-wide flex items-center gap-2">
+              <Star className="w-5 h-5 text-amber-500 fill-amber-400 drop-shadow-lg" />
               Favorites
             </h3>
-            <Badge variant="warning" className="text-xs">
+            <Badge className="text-xs bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg font-bold">
               {favorites.length}
             </Badge>
           </div>
@@ -193,9 +200,9 @@ export const Sidebar: React.FC = () => {
                     arn: '',
                   })
                 }
-                className="group px-3 py-2.5 text-sm bg-white rounded-xl cursor-pointer hover:bg-gradient-to-r hover:from-macos-orange/10 hover:to-macos-yellow/10 hover:shadow-md flex items-center justify-between transition-all border border-macos-gray-200 hover:border-macos-orange/30"
+                className="group px-4 py-3 text-sm bg-white rounded-2xl cursor-pointer hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50 hover:shadow-xl flex items-center justify-between transition-all border-2 border-amber-200 hover:border-amber-400 shadow-md"
               >
-                <span className="truncate font-medium text-macos-gray-800 group-hover:text-macos-gray-900">{fav.name}</span>
+                <span className="truncate font-bold text-macos-gray-800 group-hover:text-orange-600">{fav.name}</span>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -206,9 +213,9 @@ export const Sidebar: React.FC = () => {
                       arn: '',
                     });
                   }}
-                  className="transition-transform hover:scale-110"
+                  className="transition-transform hover:scale-125 hover:rotate-12"
                 >
-                  <Star className="w-4 h-4 text-macos-yellow fill-macos-yellow" />
+                  <Star className="w-5 h-5 text-amber-500 fill-amber-400 drop-shadow-lg" />
                 </button>
               </div>
             ))}
@@ -220,59 +227,72 @@ export const Sidebar: React.FC = () => {
         <div className="px-5 py-4 flex-1 overflow-y-auto">
           <div className="mb-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-macos-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-violet-400" />
               <input
                 type="text"
                 placeholder="Search queues..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-3 py-2.5 border border-macos-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-macos-blue focus:border-transparent bg-white shadow-sm transition-all"
+                className="w-full pl-11 pr-4 py-3 border-2 border-violet-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white shadow-lg transition-all font-medium placeholder:text-violet-300"
               />
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-xs text-macos-gray-500">
-                {filteredQueues.length} of {queues.length} queues
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-xs font-semibold text-macos-gray-600">
+                <span className="text-transparent bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text font-bold">{filteredQueues.length}</span> of {queues.length} queues
               </span>
               {filteredQueues.length !== queues.length && (
-                <Badge variant="secondary" className="text-xs">
+                <Badge className="text-xs bg-gradient-to-r from-pink-400 to-rose-500 text-white shadow-md">
                   Filtered
                 </Badge>
               )}
             </div>
           </div>
           <div className="space-y-2">
-            {filteredQueues.map((queue) => (
-              <div
-                key={queue.url}
-                onClick={() => setSelectedQueue(queue)}
-                className={`group px-3 py-2.5 text-sm rounded-xl cursor-pointer flex items-center justify-between transition-all border ${
-                  selectedQueue?.url === queue.url
-                    ? 'bg-gradient-to-r from-macos-blue/10 to-macos-indigo/10 border-macos-blue/30 shadow-md'
-                    : 'bg-white hover:bg-macos-gray-50 hover:shadow-sm border-macos-gray-200'
-                }`}
-              >
-                <span className={`truncate font-medium ${
-                  selectedQueue?.url === queue.url
-                    ? 'text-macos-blue'
-                    : 'text-macos-gray-700 group-hover:text-macos-gray-900'
-                }`}>
-                  {queue.name}
-                </span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleFavorite(queue);
-                  }}
-                  className="transition-transform hover:scale-110"
+            {filteredQueues.map((queue, index) => {
+              const gradients = [
+                'from-blue-400 to-cyan-600',
+                'from-violet-400 to-purple-600',
+                'from-emerald-400 to-teal-600',
+                'from-pink-400 to-rose-600',
+                'from-amber-400 to-orange-600',
+                'from-indigo-400 to-blue-600',
+              ];
+              const gradient = gradients[index % gradients.length];
+              const isSelected = selectedQueue?.url === queue.url;
+
+              return (
+                <div
+                  key={queue.url}
+                  onClick={() => setSelectedQueue(queue)}
+                  className={`group px-4 py-3 text-sm rounded-2xl cursor-pointer flex items-center justify-between transition-all border-2 ${
+                    isSelected
+                      ? `bg-gradient-to-r ${gradient} border-transparent shadow-xl text-white`
+                      : 'bg-white hover:bg-gradient-to-r hover:from-violet-50 hover:to-purple-50 hover:shadow-lg border-macos-gray-200'
+                  }`}
                 >
-                  {favorites.some((f) => f.url === queue.url) ? (
-                    <Star className="w-4 h-4 text-macos-yellow fill-macos-yellow" />
-                  ) : (
-                    <Star className="w-4 h-4 text-macos-gray-300 group-hover:text-macos-gray-400" />
-                  )}
-                </button>
-              </div>
-            ))}
+                  <span className={`truncate font-bold ${
+                    isSelected
+                      ? 'text-white'
+                      : 'text-macos-gray-800 group-hover:text-violet-700'
+                  }`}>
+                    {queue.name}
+                  </span>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(queue);
+                    }}
+                    className="transition-transform hover:scale-125 hover:rotate-12"
+                  >
+                    {favorites.some((f) => f.url === queue.url) ? (
+                      <Star className="w-5 h-5 text-amber-400 fill-amber-300 drop-shadow-lg" />
+                    ) : (
+                      <Star className={`w-5 h-5 ${isSelected ? 'text-white/60' : 'text-macos-gray-300'} group-hover:text-amber-300`} />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
