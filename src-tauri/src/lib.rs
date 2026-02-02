@@ -2,7 +2,7 @@ mod models;
 mod aws;
 mod commands;
 
-use commands::{list_aws_profiles, list_queues, receive_messages};
+use commands::{list_aws_profiles, list_queues, get_queue_attributes, receive_messages};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,6 +11,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_aws_profiles,
             list_queues,
+            get_queue_attributes,
             receive_messages,
         ])
         .run(tauri::generate_context!())
