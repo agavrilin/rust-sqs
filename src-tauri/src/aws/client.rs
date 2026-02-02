@@ -2,12 +2,15 @@ use aws_config::BehaviorVersion;
 use aws_sdk_sqs::Client;
 
 pub async fn create_sqs_client(profile: &str, region: &str) -> Result<Client, String> {
+    println!("Creating SQS client with profile: {}, region: {}", profile, region);
+
     let config = aws_config::defaults(BehaviorVersion::latest())
         .profile_name(profile)
         .region(aws_config::Region::new(region.to_string()))
         .load()
         .await;
 
+    println!("Config loaded successfully");
     Ok(Client::new(&config))
 }
 

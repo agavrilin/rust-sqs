@@ -2,11 +2,18 @@ use crate::models::{QueueInfo, QueueStats, SqsMessage};
 use aws_sdk_sqs::Client;
 
 pub async fn list_queues(client: &Client, region: &str) -> Result<Vec<QueueInfo>, String> {
+    println!("Attempting to list queues in region: {}", region);
+
     let response = client
         .list_queues()
         .send()
         .await
-        .map_err(|e| format!("Failed to list queues: {}", e))?;
+        .map_err(|e| {
+            println!("Error listing queues: {:?}", e);
+            format!("Failed to list queues: {} - Error details: {:?}", e, e)
+        })?;
+
+    println!("Successfully listed queues");
 
     let queue_urls = response.queue_urls();
     let mut queues = Vec::new();
