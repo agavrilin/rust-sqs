@@ -1,0 +1,32 @@
+{
+  "cli_version": "0.4.4",
+  "checkpoint_id": "40fa713dba37",
+  "session_id": "5b52b53d-3883-4664-939b-bf5018a60b1f",
+  "strategy": "manual-commit",
+  "created_at": "2026-02-14T05:21:27.242388Z",
+  "branch": "feat/custom-visibility-time",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/plans/2026-02-14-custom-visibility-timeout-design.md",
+    "docs/plans/2026-02-14-custom-visibility-timeout.md"
+  ],
+  "agent": "Claude Code",
+  "transcript_identifier_at_start": "6651afbc-2303-4388-b2ff-a287aadd80bc",
+  "token_usage": {
+    "input_tokens": 38,
+    "cache_creation_tokens": 209501,
+    "cache_read_tokens": 738980,
+    "output_tokens": 6606,
+    "api_call_count": 32
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-02-14T05:21:27.028777Z",
+    "agent_lines": 237,
+    "human_added": 115,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 352,
+    "agent_percentage": 67.32954545454545
+  },
+  "transcript_path": ".claude/projects/-Users-artyomgavrilin-sandbox-rust-rust-sqs/5b52b53d-3883-4664-939b-bf5018a60b1f.jsonl"
+}

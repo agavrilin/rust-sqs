@@ -1,0 +1,27 @@
+{
+  "cli_version": "0.4.4",
+  "checkpoint_id": "40fa713dba37",
+  "strategy": "manual-commit",
+  "branch": "feat/custom-visibility-time",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/plans/2026-02-14-custom-visibility-timeout-design.md",
+    "docs/plans/2026-02-14-custom-visibility-timeout.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/40/fa713dba37/0/metadata.json",
+      "transcript": "/40/fa713dba37/0/full.jsonl",
+      "context": "/40/fa713dba37/0/context.md",
+      "content_hash": "/40/fa713dba37/0/content_hash.txt",
+      "prompt": "/40/fa713dba37/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 38,
+    "cache_creation_tokens": 209501,
+    "cache_read_tokens": 738980,
+    "output_tokens": 6606,
+    "api_call_count": 32
+  }
+}
