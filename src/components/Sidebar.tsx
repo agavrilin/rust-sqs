@@ -156,6 +156,24 @@ export const Sidebar: React.FC = () => {
             />
           </div>
 
+          <div>
+            <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 8, background: 'linear-gradient(90deg, #059669 0%, #10b981 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              Visibility Timeout
+            </Text>
+            <Select
+              value={settings.visibilityTimeout}
+              onChange={(value) => updateSettings({ visibilityTimeout: value })}
+              style={{ width: '100%' }}
+              size="large"
+              options={[
+                { label: '1 second', value: 1 },
+                { label: '5 seconds', value: 5 },
+                { label: '10 seconds', value: 10 },
+                { label: '30 seconds', value: 30 },
+              ]}
+            />
+          </div>
+
           <Button
             type="primary"
             size="large"
