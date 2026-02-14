@@ -45,6 +45,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     batchSize: 10,
     pollingEnabled: false,
     pollingInterval: 15,
+    visibilityTimeout: 30,
   });
 
   const [selectedQueue, setSelectedQueue] = useState<QueueInfo | null>(null);

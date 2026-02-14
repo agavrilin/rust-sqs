@@ -33,6 +33,7 @@ export interface AppSettings {
   batchSize: number;
   pollingEnabled: boolean;
   pollingInterval: number;
+  visibilityTimeout: number;
 }
 
 export interface MessageFilters {
