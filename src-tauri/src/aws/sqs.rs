@@ -47,12 +47,14 @@ pub async fn receive_messages(
     queue_url: &str,
     max_messages: i32,
     wait_time_seconds: i32,
+    visibility_timeout: i32,
 ) -> Result<Vec<SqsMessage>, String> {
     let response = client
         .receive_message()
         .queue_url(queue_url)
         .max_number_of_messages(max_messages)
         .wait_time_seconds(wait_time_seconds)
+        .visibility_timeout(visibility_timeout)
         .attribute_names(aws_sdk_sqs::types::QueueAttributeName::All)
         .message_attribute_names("All")
         .send()
