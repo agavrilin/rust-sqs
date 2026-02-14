@@ -77,6 +77,7 @@ export const MessageTable: React.FC<{
         queueUrl: selectedQueue.url,
         maxMessages: settings.batchSize,
         waitTime: 5,
+        visibilityTimeout: settings.visibilityTimeout,
       });
 
       setMessages((prev) => [...newMessages, ...prev]);
